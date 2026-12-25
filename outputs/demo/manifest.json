@@ -1,0 +1,11 @@
+{
+ "collected_at": "2026-12-23T09:00:00+00:00",
+ "synthetic": true,
+ "sentiment": {
+  "rows": 5594,
+  "llm_rows": 0,
+  "dropped_irrelevant": 0,
+  "non_neutral_share": 0.6054701465856275
+ },
+ "runs": []
+}
