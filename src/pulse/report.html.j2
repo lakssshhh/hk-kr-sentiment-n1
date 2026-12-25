@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crowd mood and next-bar forecasts</title>
+<style>
+:root{--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--bull:#00b894;--bear:#f47230;--price:#257de0;--accent:#6a4ce2;--muted:#8a8a8a}
+@media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--bull:#00a888;--bear:#e76624;--price:#338ced;--accent:#9887ef;--muted:#8a8a8a}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans CJK TC","Noto Sans CJK KR",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 20px 60px}h1{font-size:28px;line-height:1.2;margin:0 0 8px;max-width:26em}h2{font-size:21px;margin:44px 0 4px}h3{font-size:16px;margin:0}
+p{margin:0 0 10px;max-width:72ch}.sub{color:var(--ink2)}.warn{background:var(--bear);color:#0b0b0b;padding:10px 20px;font-weight:600;text-align:center}
+.card{background:var(--card);border:1px solid var(--grid);border-radius:8px;padding:16px}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{color:var(--ink2);font-weight:500;vertical-align:bottom}th:first-child,td:first-child{text-align:left}tbody tr:last-child td{border:0}
+th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}th[aria-sort] button{color:var(--ink);font-weight:600}
+button:focus-visible{outline:2px solid var(--price);outline-offset:3px}
+.small{font-size:13px;color:var(--ink2)}.track{display:inline-block;width:70px;height:8px;margin-right:8px;vertical-align:middle}.track i{display:block;height:100%;background:var(--price);border-radius:0 4px 4px 0}
+.div{display:inline-block;position:relative;width:80px;height:10px;margin-right:8px;vertical-align:middle;background:linear-gradient(var(--axis),var(--axis)) center/1px 100% no-repeat}.div i{position:absolute;top:1px;height:8px}
+.up{color:var(--bull)}.down{color:var(--bear)}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:16px;margin-top:16px}
+.plot{width:100%;height:auto;display:block;margin:10px 0}.grid{stroke:var(--grid)}.axis{stroke:var(--axis)}.tick{font-size:11px;fill:var(--ink2)}.tag{font-size:12px;fill:var(--ink)}.hit{fill:transparent}.hit:hover{fill:var(--ink);fill-opacity:.07}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:14px}dt{color:var(--ink2)}dd{margin:0}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:10px 0}.key i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);font-size:12px;padding:5px 8px;border-radius:4px;opacity:0;max-width:300px;z-index:9}
+.post{font-size:13px;color:var(--ink2);margin:8px 0 0;overflow-wrap:anywhere}
+</style></head><body>
+{% if synthetic %}<div class="warn">Synthetic demo. Tickers, prices and posts are invented. These are not results.</div>{% endif %}
+<main>
+<h1>{{ head }}</h1><p>{{ body }}</p>
+<p class="sub">{{ '{:,}'.format(social_n) }} social posts and {{ news_n }} news articles from the {{ cfg['window_days'] }} days to {{ now.strftime('%d %b %Y %H:%M') }} UTC. Forecasts are for the next {{ cfg['bar_minutes'] }}-minute exchange bar. Research only, not investment advice.</p>
+
+{% for ex in exchanges %}
+<h2>{{ ex.name }}</h2><p class="sub">Select a column heading to sort. Times are {{ ex.tz }}.</p>
+<div class="card scroll"><table class="rank"><thead><tr><th>Asset</th>
+<th aria-sort="descending"><button data-k="mentions">Mentions</button></th><th><button data-k="sentiment">Crowd mood</button></th><th><button data-k="ret">Direction</button></th>
+<th>Price</th><th>n+1 forecast</th><th>Model position</th><th>Crowd position</th><th>Support<br>Resistance</th></tr></thead><tbody>
+{% for r in ex.rows %}<tr data-mentions="{{ r.mentions }}" data-sentiment="{{ -9 if isnan(r.sentiment) else r.sentiment }}" data-ret="{{ r.pred_return }}">
+<td><b>{{ r.name }}</b><br><span class="small">{{ r.ticker }}</span></td>
+<td><span class="track"><i style="width:{{ r.bar }}%"></i></span>{{ r.mentions }}</td>
+<td>{% if isnan(r.sentiment) %}no posts{% else %}{% set w = [r.sentiment|abs * 100, 50]|min %}<span class="div"><i style="{{ 'left:50%' if r.sentiment > 0 else 'right:50%' }};width:{{ w }}%;background:var(--{{ 'bull' if r.sentiment > 0 else 'bear' }})"></i></span>{{ '%+.2f'|format(r.sentiment) }}{% endif %}</td>
+<td><span class="{{ r.direction }}">{{ {'up':'▲','down':'▼','flat':'■'}[r.direction] }}</span> {{ '%+.2f'|format(r.pred_return * 100) }}%<br><span class="small">{{ '%.0f'|format(r.p_up * 100) }}% chance up</span></td>
+<td>{{ r.price|money }} {{ r.currency }}</td>
+<td>{{ r.pred_price|money }}<br><span class="small">{{ r.pred_low|money }} to {{ r.pred_high|money }}</span></td>
+<td>{{ r.position }}</td><td>{{ r.crowd_position }}<br><span class="small">{{ r.crowd_long }} long, {{ r.crowd_short }} short</span></td>
+<td>{{ r.support[0].price|money }}<br>{{ r.resistance[0].price|money }}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="key"><span><i style="background:var(--bull)"></i>Bullish</span><span><i style="background:var(--bear)"></i>Bearish</span><span><i style="background:var(--price)"></i>Price and forecast range</span><span>S, R: support and resistance</span><span>Crowd: level quoted by two or more authors</span></div>
+<div class="grid2">{% for r in ex.rows %}<section class="card">
+<div class="top"><div><h3>{{ r.name }}</h3><span class="small">{{ r.ticker }}, last bar {{ r.price_local }}</span></div><div style="text-align:right"><b>{{ r.price|money }} {{ r.currency }}</b><br><span class="small">{{ '%+.1f'|format(r.window_move * 100) }}% in {{ cfg['window_days'] }} days</span></div></div>
+{{ r.svg|safe }}
+<dl><dt>Forecast</dt><dd>{{ r.pred_price|money }} at {{ r.target_local }}{% if not r.uses_sentiment %} (price only, social coverage too short){% endif %}</dd>
+<dt>Support</dt><dd>{% for l in r.support %}{{ l.price|money }} ({{ l.touches ~ ' touches' if l.touches else l.basis }}){{ ', ' if not loop.last }}{% endfor %}</dd>
+<dt>Resistance</dt><dd>{% for l in r.resistance %}{{ l.price|money }} ({{ l.touches ~ ' touches' if l.touches else l.basis }}){{ ', ' if not loop.last }}{% endfor %}</dd>
+<dt>Crowd levels</dt><dd>{% for l in r.crowd_levels %}{{ l.price|money }} ({{ l.authors }} authors){{ ', ' if not loop.last }}{% else %}none quoted twice{% endfor %}</dd>
+<dt>News mood</dt><dd>{{ 'no articles' if isnan(r.news_sentiment) else '%+.2f'|format(r.news_sentiment) ~ ' from ' ~ r.news_count ~ ' articles' }}</dd>
+{% if r.flags %}<dt>Watch</dt><dd>{{ r.flags|join('. ') }}</dd>{% endif %}</dl>
+{% if r.bullish_post %}<p class="post"><span class="up">▲</span> {{ r.bullish_post }}</p>{% endif %}{% if r.bearish_post %}<p class="post"><span class="down">▼</span> {{ r.bearish_post }}</p>{% endif %}
+</section>{% endfor %}</div>{% endfor %}
+
+<h2>Does it work?</h2>
+{% if metrics %}<p>Each day was forecast by a model trained only on labels already known that morning. All three rows are scored on the same forecasts.</p>
+<div class="card scroll"><table><thead><tr><th>Model</th><th>Forecasts</th><th>Mean price error</th><th>Squared error vs no change</th><th>Direction right</th><th>Beats no change?<br>(Diebold-Mariano p)</th></tr></thead><tbody>
+{% for m in metrics %}<tr><td>{{ m.label }}</td><td>{{ m.n }}</td><td>{{ '%.1f'|format(m.mae_bps) }} bps</td><td>{{ 'baseline' if m.model == 'random_walk' else '%.1f%% %s'|format(m.skill|abs * 100, 'lower' if m.skill > 0 else 'higher') }}</td>
+<td>{% if isnan(m.hit) %}n/a{% else %}{{ '%.0f'|format(m.hit * 100) }}% <span class="small">({{ '%.0f'|format(m.hit_lo * 100) }} to {{ '%.0f'|format(m.hit_hi * 100) }})</span>{% endif %}</td>
+<td>{% if m.model == 'random_walk' or isnan(m.dm_p) %}n/a{% else %}{{ 'better' if m.dm_t > 0 else 'worse' }}, p = {{ '%.2f'|format(m.dm_p) }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="card" style="margin-top:16px"><h3>Error saved compared with a no-change forecast</h3><span class="small">Running total as a share of all squared error, UTC. Above zero is better than no change.</span>{{ advantage|safe }}</div>
+<p style="margin-top:12px">Shuffle test for sentiment: p = {{ '%.3f'|format(perm) }}. {% if not isnan(cover) %}The {{ '%.0f'|format(cfg['model']['interval'] * 100) }}% range contained the real price {{ '%.0f'|format(cover * 100) }}% of the time.{% endif %}</p>
+{% else %}<p>There were too few covered bars to score forecasts honestly, so no accuracy figure is shown.</p>{% endif %}
+
+<h2>Forecasts checked after the fact</h2>
+{% if checked %}<div class="card scroll"><table><thead><tr><th>Asset</th><th>Bar end (UTC)</th><th>Forecast</th><th>Actual</th><th>Error</th><th>Direction</th><th>In range</th></tr></thead><tbody>
+{% for c in checked %}<tr><td>{{ c.ticker }}</td><td>{{ c.target_time.strftime('%d %b %H:%M') }}</td><td>{{ c.pred_price|money }}</td><td>{{ c.actual|money }}</td><td>{{ '%+.2f'|format(c.error_pct) }}%</td><td>{{ 'right' if c.direction_hit|string == 'True' else 'wrong' }}</td><td>{{ 'yes' if c.inside_range|string == 'True' else 'no' }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p>None yet. Run <code>python -m pulse verify</code> after the target bars finish.</p>{% endif %}
+
+<h2>What the scrapers covered</h2><p>A source that hit its cap says nothing about earlier days, so bars before that point are left out of the sentiment model.</p>
+<div class="grid2">{% for ex in exchanges %}<div class="card scroll"><table><thead><tr><th>{{ ex.name }}</th><th>Source</th><th>Posts</th><th>Covered since (UTC)</th><th>Window covered</th></tr></thead><tbody>
+{% for c in ex.coverage %}<tr><td>{{ c.name }}</td><td>{{ c.source }}</td><td>{{ c.n }}</td><td>{{ c.since }}</td><td>{{ '%.0f'|format(c.share * 100) }}%</td></tr>{% else %}<tr><td colspan="5">No social source returned data.</td></tr>{% endfor %}</tbody></table></div>{% endfor %}</div>
+<p class="small" style="margin-top:12px">Text scored: {{ info.rows }} rows, {{ info.llm_rows }} by LLM and the rest by lexicon. {{ '%.0f'|format(info.non_neutral_share * 100) }}% carried a view. {{ info.dropped_irrelevant }} dropped as irrelevant. LONG and SHORT appear only when the forecast move is larger than assumed trading costs. Mood bars in the charts average posts since the previous bar.</p>
+</main><div id="tip" role="status"></div>
+<script>
+const tip=document.getElementById('tip');
+document.addEventListener('pointermove',e=>{const t=e.target.dataset&&e.target.dataset.tip;tip.style.opacity=t?1:0;if(t){tip.textContent=t;const w=tip.offsetWidth;tip.style.left=Math.min(e.clientX+12,innerWidth-w-8)+'px';tip.style.top=(e.clientY+14)+'px'}});
+document.querySelectorAll('.rank').forEach(t=>t.querySelectorAll('button').forEach(b=>b.onclick=()=>{const th=b.parentNode,desc=th.getAttribute('aria-sort')!=='descending';
+t.querySelectorAll('th').forEach(h=>h.removeAttribute('aria-sort'));th.setAttribute('aria-sort',desc?'descending':'ascending');const body=t.tBodies[0],k=b.dataset.k;
+[...body.rows].sort((x,y)=>(desc?1:-1)*(y.dataset[k]-x.dataset[k])).forEach(r=>body.append(r))}));
+</script></body></html>
