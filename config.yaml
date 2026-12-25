@@ -1,0 +1,76 @@
+# Everything that affects results lives here. Secrets live in .env.
+window_days: 10            # social/news look-back required by the brief
+bar_minutes: 60            # n+1 = the next 60-minute exchange bar
+price_history_days: 58     # Yahoo serves 30m bars for ~60 days; resampled to bar_minutes
+price_delay_minutes: 20    # a bar only counts as finished this long after its end
+latency_minutes: 5         # a post becomes usable this long after it was written
+
+exchanges:
+  HKEX:
+    calendar: XHKG
+    timezone: Asia/Hong_Kong
+    currency: HKD
+    cost_bps_roundtrip: 25   # assumption: stamp duty + fees + spread. Edit to taste.
+    sources: [lihkg, telegram]
+    # Edit freely: run `python -m pulse check` to see which channels are active.
+    telegram_channels: [StockIntelligenceNews, StockIntelligence, cr881903]
+    assets:
+      - {ticker: 0700.HK, name: Tencent,  code: "700",  search: [騰訊, "0700"],     aliases: [騰訊, 腾讯, Tencent], exclude: [騰訊新聞, 腾讯新闻, 騰訊會議]}
+      - {ticker: 9988.HK, name: Alibaba,  code: "9988", search: [阿里巴巴, "9988"], aliases: [阿里巴巴, 阿里, Alibaba, BABA], exclude: [阿里山, 阿里健康, 阿里影業]}
+      - {ticker: 3690.HK, name: Meituan,  code: "3690", search: [美團, "3690"],     aliases: [美團, 美团, Meituan], exclude: []}
+      - {ticker: 1810.HK, name: Xiaomi,   code: "1810", search: [小米, "1810"],     aliases: [小米, Xiaomi], exclude: [小米粥, 小米椒]}
+      - {ticker: 1211.HK, name: BYD,      code: "1211", search: [比亞迪, "1211"],   aliases: [比亞迪, 比亚迪, BYD], exclude: [比亞迪電子, 比亚迪电子]}
+  KRX:
+    calendar: XKRX
+    timezone: Asia/Seoul
+    currency: KRW
+    cost_bps_roundtrip: 25
+    sources: [naver, telegram]
+    telegram_channels: [faststocknews, corevalue, stock_messenger, YeouidoStory2, gaoshoukorea]
+    assets:
+      - {ticker: 005930.KS, name: Samsung Electronics, code: "005930", aliases: [삼성전자, 삼전], exclude: [삼성전자우]}
+      - {ticker: 000660.KS, name: SK hynix,            code: "000660", aliases: [SK하이닉스, 하이닉스, 하닉], exclude: []}
+      - {ticker: 005380.KS, name: Hyundai Motor,       code: "005380", aliases: [현대차, 현대자동차], exclude: [현대차증권]}
+      - {ticker: 035720.KS, name: Kakao,               code: "035720", aliases: [카카오], exclude: [카카오톡, 카카오페이, 카카오뱅크, 카카오게임즈]}
+      - {ticker: 068270.KS, name: Celltrion,           code: "068270", aliases: [셀트리온], exclude: [셀트리온제약]}
+
+apify:
+  # Prices are the free-plan list prices read from each actor on 25 Dec 2026. They drive `pulse estimate`
+  # and the spending ceiling sent with each run. The limits keep one full run under the free $5 a month.
+  naver:
+    actor: hgservices/naver-stock-discussion-scraper
+    max_posts_per_stock: 200
+    usd_per_post: 0.0025
+    usd_per_stock: 0.002
+  lihkg:
+    actor: claude_code_reviewer/lihkg-scraper-en
+    max_threads_per_keyword: 15
+    threads_opened_per_asset: 5
+    max_replies_per_thread: 12
+    usd_start: 0.005
+    usd_per_result: 0.002
+    usd_per_thread: 0.008
+    usd_per_reply: 0.003
+  telegram:
+    actor: innolabs/telegram-scraper
+    max_messages_per_channel: 200
+    usd_per_item: 0.00031
+
+exa:
+  results_per_query: 15
+  max_characters: 800
+
+sentiment:
+  backend: auto            # auto = LLM when LLM_API_KEY is set, otherwise lexicon
+  llm_batch_size: 20
+
+model:
+  social_half_life_h: 6
+  social_lookback_h: 24
+  news_half_life_h: 24
+  news_lookback_h: 72
+  min_social_train_days: 3  # days of sentiment needed before the first scored forecast
+  sentiment_ridge_alpha: 50 # fixed in advance; the sample is too short to tune it honestly
+  interval: 0.8
+  permutations: 200
+  seed: 7
