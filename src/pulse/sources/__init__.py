@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from functools import partial
 
 import pandas as pd
 
@@ -19,7 +20,7 @@ def collect(cfg: Config, now: pd.Timestamp, raw_dir) -> tuple[pd.DataFrame, pd.D
     client = Apify(secret("APIFY_TOKEN"), raw_dir)
     rows: list[dict] = []
     coverage: list[dict] = []
-    jobs = {"lihkg": lihkg.collect, "naver": naver.collect, "telegram": telegram.collect}
+    jobs = {"lihkg": partial(lihkg.collect, end=now), "naver": naver.collect, "telegram": telegram.collect}
     for ex, spec in cfg["exchanges"].items():
         for source in spec["sources"]:
             try:

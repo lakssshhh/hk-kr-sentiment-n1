@@ -1,6 +1,7 @@
 """LIHKG: keyword search for threads, then open a sample of them for the replies."""
 from __future__ import annotations
 
+import math
 import re
 import time
 
@@ -38,15 +39,17 @@ def _row(item: dict, asset, text: str, rid: str) -> dict:
     }
 
 
-def collect(client, cfg, exchange: str, start: pd.Timestamp):
+def collect(client, cfg, exchange: str, start: pd.Timestamp, end: pd.Timestamp | None = None):
     spec, assets = cfg["apify"]["lihkg"], cfg.by_exchange(exchange)
     cap = spec["max_threads_per_keyword"]
+    # The actor counts days back from today, which is later than the window's end when a source is retried.
+    days = max(math.ceil((pd.Timestamp.now(tz="UTC") - start) / pd.Timedelta(days=1)), 1)
     found = {}
     for keyword in dict.fromkeys(k for a in assets for k in a.search):
         if found:
             time.sleep(spec["pause_seconds"])
         found[keyword] = client.run(spec["actor"], {
-            "mode": "search", "keywords": [keyword], "maxItems": cap, "order": "desc_create_time", "dateFrom": f"{cfg['window_days']}d",
+            "mode": "search", "keywords": [keyword], "maxItems": cap, "order": "desc_create_time", "dateFrom": f"{days}d",
         }, source="lihkg", exchange=exchange, max_usd=costs.ceiling(costs.lihkg_search(cfg)))
 
     rows, coverage, owner = [], [], {}
@@ -55,7 +58,8 @@ def collect(client, cfg, exchange: str, start: pd.Timestamp):
         starts = []
         for keyword in asset.search:
             got = [t for t in found[keyword] if t.get("created_at")]
-            hits |= {str(t["thread_id"]): t for t in got if on_topic(t, asset)}
+            hits |= {str(t["thread_id"]): t for t in got if on_topic(t, asset)
+                     and (end is None or pd.Timestamp(t["created_at"]) <= end)}
             starts.append(max(start, min(pd.to_datetime([t["created_at"] for t in got], utc=True)))
                           if len(got) >= cap else start)
         # Nothing at all for any keyword means the search is broken, not that nobody posted.

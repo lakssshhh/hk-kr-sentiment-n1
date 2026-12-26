@@ -121,6 +121,18 @@ def test_lihkg_topic_filter_keeps_company_news_and_honours_exclusions(cfg):
     assert not lihkg.on_topic({"title": "小米賣電話咁有誠意", "category": "手機台"}, asset(cfg, "1810.HK"))
 
 
+def test_lihkg_retry_reaches_the_window_start_and_skips_later_threads(cfg):
+    start = pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=11.5)
+    end = start + pd.Timedelta(days=10)
+    thread = {"title": "騰訊仲升唔升", "category": "財經台", "source_query": "騰訊"}
+    found = [{**thread, "thread_id": "1", "created_at": (end - pd.Timedelta(hours=1)).isoformat()},
+             {**thread, "thread_id": "2", "created_at": (end + pd.Timedelta(hours=1)).isoformat()}]
+    client = FakeClient(found, [])
+    rows, _ = lihkg.collect(client, cfg, "HKEX", start, end=end)
+    assert client.inputs[0]["dateFrom"] == "12d"
+    assert [r["id"] for r in rows] == ["1"] and client.inputs[-1]["threadIds"] == ["1"]
+
+
 def test_lihkg_sample_is_spread_over_time_not_by_popularity():
     threads = [{"thread_id": i, "created_at": f"2026-12-{10 + i}", "reply_count": 99 if i == 1 else 0} for i in range(9)]
     assert [t["thread_id"] for t in lihkg.pick(threads, 3)] == [0, 4, 8]
