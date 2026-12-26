@@ -158,6 +158,19 @@ def test_apify_run_that_reached_its_ceiling_is_incomplete(tmp_path):
     assert not Apify("t", tmp_path, session=s).run("a/b", {}, source="x", exchange="y", max_usd=1).complete
 
 
+@pytest.mark.parametrize("message,complete", [
+    ("0 items: 10 request(s) failed after retries (site block, rate limit or server error). "
+     "This is NOT an empty result - retry later", False),
+    ("Done. 40 items, 2 request(s) failed", False), ("Done. 40 items, 0 request(s) failed", True),
+    ("Done: 229 items, 0 duplicates", True), (None, True),
+])
+def test_apify_succeeded_run_with_failed_requests_is_incomplete(tmp_path, message, complete):
+    run = {"id": "R", "defaultDatasetId": "D", "status": "SUCCEEDED", "statusMessage": message}
+    client = Apify("t", tmp_path, session=Session([Reply(201, {"data": run}), Reply(200, [])]))
+    assert client.run("a/b", {}, source="x", exchange="y", max_usd=1).complete is complete
+    assert client.manifest[0]["complete"] is complete
+
+
 def test_apify_reports_errors(tmp_path):
     with pytest.raises(ApifyError, match="401"):
         Apify("bad", tmp_path, session=Session([Reply(401, "no")])).run("a/b", {}, source="x", exchange="y", max_usd=1)
