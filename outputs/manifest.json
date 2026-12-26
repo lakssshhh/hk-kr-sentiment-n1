@@ -1,0 +1,576 @@
+{
+ "collected_at": "2026-12-25T08:58:33+00:00",
+ "synthetic": false,
+ "sentiment": {
+  "rows": 1594,
+  "llm_rows": 0,
+  "dropped_irrelevant": 0,
+  "non_neutral_share": 0.44165621079046424
+ },
+ "runs": [
+  {
+   "provider": "apify",
+   "source": "lihkg",
+   "exchange": "HKEX",
+   "actor": "claude_code_reviewer/lihkg-scraper-en",
+   "run_id": "HH5dhNSQGkaCjUcJd",
+   "dataset_id": "cHJyUafJoxtWXkHGX",
+   "build": "1.0.21",
+   "status": "SUCCEEDED",
+   "started_at": "2026-12-25T08:58:53.013Z",
+   "usage_usd": 0.005,
+   "items": 0,
+   "complete": false,
+   "input": {
+    "mode": "search",
+    "keywords": [
+     "騰訊",
+     "0700",
+     "阿里巴巴",
+     "9988",
+     "美團",
+     "3690",
+     "小米",
+     "1810",
+     "比亞迪",
+     "1211"
+    ],
+    "maxItems": 15,
+    "order": "desc_create_time",
+    "dateFrom": "10d"
+   },
+   "status_message": "0 items: 10 request(s) failed after retries (site block, rate limit or server error). This is NOT an empty result - retry later or switch the proxy to residential."
+  },
+  {
+   "provider": "apify",
+   "source": "telegram",
+   "exchange": "HKEX",
+   "actor": "innolabs/telegram-scraper",
+   "run_id": "EdbAsxR37WcMcEcqr",
+   "dataset_id": "WJz7efaU98T8UomSb",
+   "build": "0.1.8",
+   "status": "SUCCEEDED",
+   "started_at": "2026-12-25T08:59:00.611Z",
+   "usage_usd": 0.06917999999999999,
+   "items": 229,
+   "complete": true,
+   "input": {
+    "channels": [
+     "StockIntelligenceNews",
+     "StockIntelligence",
+     "cr881903"
+    ],
+    "maxMessagesPerChannel": 200,
+    "includeChannelInfo": true,
+    "newerThan": "2026-12-15T08:58:33Z",
+    "keywords": [
+     "#1211",
+     "#1810",
+     "#3690",
+     "#700",
+     "#9988",
+     "$1211",
+     "$1810",
+     "$3690",
+     "$700",
+     "$9988",
+     "00700",
+     "01211",
+     "01810",
+     "03690",
+     "0700",
+     "09988",
+     "1211.HK",
+     "1810.HK",
+     "3690.HK",
+     "700.HK",
+     "9988.HK",
+     "Alibaba",
+     "BABA",
+     "BYD",
+     "Meituan",
+     "Tencent",
+     "Xiaomi",
+     "小米",
+     "比亚迪",
+     "比亞迪",
+     "美团",
+     "美團",
+     "腾讯",
+     "阿里",
+     "阿里巴巴",
+     "騰訊"
+    ],
+    "maxItems": 603
+   }
+  },
+  {
+   "provider": "apify",
+   "source": "naver",
+   "exchange": "KRX",
+   "actor": "hgservices/naver-stock-discussion-scraper",
+   "run_id": "vifVurFboQOXs3k8m",
+   "dataset_id": "b6MhJ20QCI4DW13sb",
+   "build": "0.1.6",
+   "status": "SUCCEEDED",
+   "started_at": "2026-12-25T09:12:42.810Z",
+   "usage_usd": 2.1075500000000003,
+   "items": 1000,
+   "complete": true,
+   "input": {
+    "stocks": [
+     "005930",
+     "000660",
+     "005380",
+     "035720",
+     "068270"
+    ],
+    "dateFrom": "2026-12-15",
+    "maxResults": 200
+   }
+  },
+  {
+   "provider": "apify",
+   "source": "telegram",
+   "exchange": "KRX",
+   "actor": "innolabs/telegram-scraper",
+   "run_id": "dpRMlGCY0pfxgodUc",
+   "dataset_id": "oD3GAjrK5rmVjppLc",
+   "build": "0.1.8",
+   "status": "SUCCEEDED",
+   "started_at": "2026-12-25T09:13:46.151Z",
+   "usage_usd": 0.02981,
+   "items": 96,
+   "complete": true,
+   "input": {
+    "channels": [
+     "faststocknews",
+     "corevalue",
+     "stock_messenger",
+     "YeouidoStory2",
+     "gaoshoukorea"
+    ],
+    "maxMessagesPerChannel": 200,
+    "includeChannelInfo": true,
+    "newerThan": "2026-12-15T08:58:33Z",
+    "keywords": [
+     "000660",
+     "005380",
+     "005930",
+     "035720",
+     "068270",
+     "SK하이닉스",
+     "삼성전자",
+     "삼전",
+     "셀트리온",
+     "카카오",
+     "하닉",
+     "하이닉스",
+     "현대자동차",
+     "현대차"
+    ],
+    "maxItems": 1005
+   }
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "HKEX",
+   "input": {
+    "query": "Tencent 0700.HK stock latest news",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "4cf1628bed18e23d64c43dd2e6ec8ff4",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "HKEX",
+   "input": {
+    "query": "騰訊 股價 最新消息",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "552b1880b2254c4a06117f49155d8f00",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "HKEX",
+   "input": {
+    "query": "Alibaba 9988.HK stock latest news",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "9e411847e96e59917facf8371c5969d8",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "HKEX",
+   "input": {
+    "query": "阿里巴巴 股價 最新消息",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "39614d41de91944ab2a7a61615a87cb1",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "HKEX",
+   "input": {
+    "query": "Meituan 3690.HK stock latest news",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "8d5083d0b1828146a619a07e33012247",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "HKEX",
+   "input": {
+    "query": "美團 股價 最新消息",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "b8970f55d49b0f43fa51022d132c8c2c",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "HKEX",
+   "input": {
+    "query": "Xiaomi 1810.HK stock latest news",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "2e89a43ab8fc527cd6ee3a0f67a908fe",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "HKEX",
+   "input": {
+    "query": "小米 股價 最新消息",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "c4d7da8aa1a74306a3d05b692857812f",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "HKEX",
+   "input": {
+    "query": "BYD 1211.HK stock latest news",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "f15774c2a7ece17d80155dcf1a5a06d5",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "HKEX",
+   "input": {
+    "query": "比亞迪 股價 最新消息",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "fccc65746fbfcdc91b2b4d4caefc7172",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "KRX",
+   "input": {
+    "query": "Samsung Electronics 005930.KS stock latest news",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "34037412e96b0ae16f191068c2450b3b",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "KRX",
+   "input": {
+    "query": "삼성전자 주가 뉴스",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "1216b82ca92488a11c8bdfda5e2ce490",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "KRX",
+   "input": {
+    "query": "SK hynix 000660.KS stock latest news",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "b3595a8dcda02c82ac644ad3225c3fab",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "KRX",
+   "input": {
+    "query": "SK하이닉스 주가 뉴스",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "55474e24bd89d2d5ee58a68949441ff4",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "KRX",
+   "input": {
+    "query": "Hyundai Motor 005380.KS stock latest news",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "d6627380956ce6fd91236d589e64fc12",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "KRX",
+   "input": {
+    "query": "현대차 주가 뉴스",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "a38ee8daabd9ce693c6548691be0fe2d",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "KRX",
+   "input": {
+    "query": "Kakao 035720.KS stock latest news",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "3b2228caf2927922d3fe8aa81b05010f",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "KRX",
+   "input": {
+    "query": "카카오 주가 뉴스",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "fbd04dfe124325e410bff3ffc9e6d058",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "KRX",
+   "input": {
+    "query": "Celltrion 068270.KS stock latest news",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "9faeefdc376cad3c7d785c75ebe78086",
+   "items": 15,
+   "usage_usd": 0.012
+  },
+  {
+   "provider": "exa",
+   "source": "exa",
+   "exchange": "KRX",
+   "input": {
+    "query": "셀트리온 주가 뉴스",
+    "type": "auto",
+    "numResults": 15,
+    "startPublishedDate": "2026-12-15T08:58:33.000Z",
+    "endPublishedDate": "2026-12-25T08:58:33.000Z",
+    "contents": {
+     "text": {
+      "maxCharacters": 800
+     }
+    }
+   },
+   "request_id": "26fca7cd879fff1bf996949100281349",
+   "items": 15,
+   "usage_usd": 0.012
+  }
+ ]
+}
