@@ -8,14 +8,14 @@ import pandas as pd
 from .. import costs
 from ..schema import anonymise, clean_text
 
-FINANCE = re.compile(r"股|財經|投資|港紙|沽|揸|升|跌|倉|牛熊|窩輪|期權|業績|恒指|大市|目標價|\d+蚊|\.HK", re.I)
+FINANCE = re.compile(r"股|財經|投資|港紙|沽|揸|升|跌|倉|牛熊|窩輪|期權|業績|恒指|大市|目標價|\d+蚊|\.HK"
+                     r"|營運|營收|採購|收購|晶片|銷量|工廠|裁員|市值", re.I)
 
 
 def on_topic(thread: dict, asset) -> bool:
     text = clean_text(thread.get("title"), thread.get("content"))
-    named = asset.mentioned_in(text) or any(s in text for s in asset.search if not s.isdigit())
     # Site-wide search also returns phones, food and cars, so ask for a finance signal too.
-    return named and bool(FINANCE.search(f"{thread.get('category') or ''} {text}"))
+    return asset.mentioned_in(text) and bool(FINANCE.search(f"{thread.get('category') or ''} {text}"))
 
 
 def pick(threads: list[dict], k: int) -> list[dict]:

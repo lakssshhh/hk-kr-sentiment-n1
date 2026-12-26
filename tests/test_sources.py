@@ -101,6 +101,12 @@ def test_lihkg_search_then_replies(cfg):
     assert client.inputs[1]["threadIds"] == ["9"] and len(cov) == 5
 
 
+def test_lihkg_topic_filter_keeps_company_news_and_honours_exclusions(cfg):
+    assert lihkg.on_topic({"title": "阿里和騰訊有意向Intel採購AI晶片", "category": "時事台"}, asset(cfg, "9988.HK"))
+    assert not lihkg.on_topic({"title": "阿里山日出升起", "category": "旅遊台"}, asset(cfg, "9988.HK"))
+    assert not lihkg.on_topic({"title": "小米賣電話咁有誠意", "category": "手機台"}, asset(cfg, "1810.HK"))
+
+
 def test_lihkg_sample_is_spread_over_time_not_by_popularity():
     threads = [{"thread_id": i, "created_at": f"2026-12-{10 + i}", "reply_count": 99 if i == 1 else 0} for i in range(9)]
     assert [t["thread_id"] for t in lihkg.pick(threads, 3)] == [0, 4, 8]
