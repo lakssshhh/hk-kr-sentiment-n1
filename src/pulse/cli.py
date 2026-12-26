@@ -63,10 +63,33 @@ def analyse(cfg, posts, coverage, bars, manifest, now, out: Path, synthetic: boo
     return {"rows": rows, "result": result}
 
 
+def _retry(cfg, source: str, folder: Path):
+    """Collect one source again for the saved window and put it in place of the earlier attempt."""
+    from .schema import tidy
+    from .sources import collect
+
+    posts, coverage, bars, manifest, now = _load(folder)
+    raw = cfg.root / "data" / "raw" / f"{now:%Y%m%dT%H%M%S}_retry_{pd.Timestamp.now(tz='UTC'):%Y%m%dT%H%M%S}"
+    fresh, cov, runs = collect(cfg, now, raw, only=source)
+    if fresh.empty or cov.empty or any(r.get("error") for r in runs):
+        raise SystemExit(f"The {source} retry was blocked, incomplete or empty. The saved collection is unchanged.")
+    start = now - pd.Timedelta(days=cfg["window_days"])
+    posts = tidy(pd.concat([posts[posts["source"] != source], fresh], ignore_index=True), start, now,
+                 cfg["latency_minutes"])
+    coverage = pd.concat([coverage[coverage["source"] != source], cov], ignore_index=True)
+    # Earlier attempts stay in the manifest, so what was tried and paid for remains visible.
+    old = [{**r, "superseded": True} if r["source"] in (source, f"{source}_threads") else r for r in manifest]
+    manifest = old + runs
+    _save(folder, posts, coverage, bars, manifest, now)
+    return posts, coverage, bars, manifest, now
+
+
 def cmd_run(cfg, args) -> None:
     latest = cfg.root / "data" / "latest"
     if args.cached:
         posts, coverage, bars, manifest, now = _load(latest)
+    elif args.only:
+        posts, coverage, bars, manifest, now = _retry(cfg, args.only, latest)
     else:
         from .sources import collect
 
@@ -157,7 +180,10 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("estimate", help="worst-case scraping cost; needs no keys").set_defaults(fn=cmd_estimate)
     sub.add_parser("check", help="test keys, actors, channels and prices").set_defaults(fn=cmd_check)
     p = sub.add_parser("run", help="collect, score, validate, forecast, report")
-    p.add_argument("--cached", action="store_true", help="reuse the last collection instead of scraping")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--cached", action="store_true", help="reuse the last collection instead of scraping")
+    g.add_argument("--only", choices=["lihkg", "naver", "telegram"],
+                   help="scrape one source again and merge it into the last collection")
     p.set_defaults(fn=cmd_run)
     sub.add_parser("verify", help="mark earlier forecasts against real prices").set_defaults(fn=cmd_verify)
     p = sub.add_parser("demo", help="offline run on synthetic data")

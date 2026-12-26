@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from conftest import NOW
 
-from pulse import cli, features, ledger, levels, model, prices, sentiment, synth
+from pulse import cli, features, ledger, levels, model, prices, sentiment, sources, synth
 
 
 def day(cal, d, minutes=60):
@@ -190,3 +190,23 @@ def test_report_names_sources_without_usable_data(demo, tmp_path):
     keep = coverage["source"] != "lihkg"
     cli.analyse(demo, posts[posts["source"] != "lihkg"], coverage[keep], bars, [], NOW, tmp_path, synthetic=True)
     assert "no usable data" in (tmp_path / "report.html").read_text(encoding="utf-8")
+
+
+def test_retry_replaces_one_source_or_changes_nothing(demo, tmp_path, monkeypatch):
+    bars, posts, coverage = synth.make(demo, NOW, seed=1)
+    is_lihkg, covered = posts["source"] == "lihkg", coverage["source"] == "lihkg"
+    failed = [{"source": "lihkg", "run_id": "old"}, {"source": "naver", "run_id": "n"}]
+    cli._save(tmp_path, posts[~is_lihkg], coverage[~covered], bars, failed, NOW)
+    before = (tmp_path / "posts.pkl").read_bytes()
+
+    monkeypatch.setattr(sources, "collect", lambda *a, **k: (posts[:0], coverage[:0], []))
+    with pytest.raises(SystemExit, match="unchanged"):
+        cli._retry(demo, "lihkg", tmp_path)
+    assert (tmp_path / "posts.pkl").read_bytes() == before
+
+    fresh = (posts[is_lihkg], coverage[covered], [{"source": "lihkg", "run_id": "new"}])
+    monkeypatch.setattr(sources, "collect", lambda *a, **k: fresh)
+    merged, cov, _, manifest, now = cli._retry(demo, "lihkg", tmp_path)
+    assert now == NOW and len(cov) == len(coverage)
+    assert merged["source"].value_counts().to_dict() == posts["source"].value_counts().to_dict()
+    assert [(r["run_id"], r.get("superseded", False)) for r in manifest] == [("old", True), ("n", False), ("new", False)]

@@ -14,15 +14,18 @@ from .apify import Apify
 log = logging.getLogger("pulse")
 
 
-def collect(cfg: Config, now: pd.Timestamp, raw_dir) -> tuple[pd.DataFrame, pd.DataFrame, list[dict]]:
-    """Returns posts, coverage (ticker, source, start) and the Apify/Exa run manifest."""
+def collect(cfg: Config, now: pd.Timestamp, raw_dir, only: str | None = None) -> tuple[pd.DataFrame, pd.DataFrame, list[dict]]:
+    """Returns posts, coverage (ticker, source, start) and the Apify/Exa run manifest.
+
+    `only` limits the collection to one social source and skips the news.
+    """
     start = now - pd.Timedelta(days=cfg["window_days"])
     client = Apify(secret("APIFY_TOKEN"), raw_dir)
     rows: list[dict] = []
     coverage: list[dict] = []
     jobs = {"lihkg": partial(lihkg.collect, end=now), "naver": naver.collect, "telegram": telegram.collect}
     for ex, spec in cfg["exchanges"].items():
-        for source in spec["sources"]:
+        for source in (s for s in spec["sources"] if only in (None, s)):
             try:
                 got, cov = jobs[source](client, cfg, ex, start)
             except Exception as err:  # one broken actor must not hide the others
@@ -32,8 +35,10 @@ def collect(cfg: Config, now: pd.Timestamp, raw_dir) -> tuple[pd.DataFrame, pd.D
             log.info("%s/%s: %d rows", ex, source, len(got))
             rows += got
             coverage += cov
-    news, news_manifest = exa.collect(secret("EXA_API_KEY"), cfg, start, now, raw_dir)
-    rows += news
+    news_manifest = []
+    if only is None:
+        news, news_manifest = exa.collect(secret("EXA_API_KEY"), cfg, start, now, raw_dir)
+        rows += news
     posts = tidy(to_frame(rows), start, now, cfg["latency_minutes"])
     cov = pd.DataFrame(coverage, columns=["ticker", "source", "start"])
     cov["start"] = pd.to_datetime(cov["start"], utc=True).astype("datetime64[ns, UTC]")
