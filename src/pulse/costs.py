@@ -9,10 +9,10 @@ def naver(cfg, exchange: str) -> float:
     return len(cfg.by_exchange(exchange)) * (s["usd_per_stock"] + s["max_posts_per_stock"] * s["usd_per_post"])
 
 
-def lihkg_search(cfg, exchange: str) -> float:
+def lihkg_search(cfg) -> float:
+    """One run, which searches one keyword."""
     s = cfg["apify"]["lihkg"]
-    keywords = sum(len(a.search) for a in cfg.by_exchange(exchange))
-    return s["usd_start"] + keywords * s["max_threads_per_keyword"] * s["usd_per_result"]
+    return s["usd_start"] + s["max_threads_per_keyword"] * s["usd_per_result"]
 
 
 def lihkg_threads(cfg, exchange: str) -> float:
@@ -36,4 +36,4 @@ def ceiling(usd: float) -> float:
 
 def worst_case(cfg, exchange: str, source: str) -> float:
     return {"naver": naver, "telegram": telegram,
-            "lihkg": lambda c, e: lihkg_search(c, e) + lihkg_threads(c, e)}[source](cfg, exchange)
+            "lihkg": lambda c, e: sum(len(a.search) for a in c.by_exchange(e)) * lihkg_search(c) + lihkg_threads(c, e)}[source](cfg, exchange)

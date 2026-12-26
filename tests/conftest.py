@@ -11,7 +11,9 @@ NOW = pd.Timestamp("2026-12-23 09:00", tz="UTC")
 
 @pytest.fixture
 def cfg():
-    return config.load(ROOT / "config.yaml")
+    c = config.load(ROOT / "config.yaml")
+    c.raw["apify"]["lihkg"]["pause_seconds"] = 0
+    return c
 
 
 @pytest.fixture

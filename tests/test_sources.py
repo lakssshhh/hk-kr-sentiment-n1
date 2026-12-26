@@ -82,12 +82,18 @@ def test_telegram_followers_digest_and_multi_ticker(cfg):
 
 
 class FakeClient:
-    def __init__(self, *answers):
-        self.answers, self.inputs = list(answers), []
+    """Answers searches with the matching threads, and thread runs with `opened`."""
+
+    def __init__(self, found, opened=(), blocked=()):
+        self.found, self.opened, self.blocked, self.inputs = found, list(opened), blocked, []
 
     def run(self, actor, run_input, **kw):
         self.inputs.append(run_input)
-        return self.answers.pop(0)
+        if run_input["mode"] == "thread":
+            return self.opened
+        items = Items(t for t in self.found if t["source_query"] in run_input["keywords"])
+        items.complete = not set(run_input["keywords"]) & set(self.blocked)
+        return items
 
 
 def test_lihkg_search_then_replies(cfg):
@@ -98,7 +104,15 @@ def test_lihkg_search_then_replies(cfg):
     client = FakeClient([thread, noise], [thread, reply])
     rows, cov = lihkg.collect(client, cfg, "HKEX", START)
     assert {r["id"] for r in rows} == {"9", "r1"} and {r["ticker"] for r in rows} == {"0700.HK"}
-    assert client.inputs[1]["threadIds"] == ["9"] and len(cov) == 5
+    assert client.inputs[-1]["threadIds"] == ["9"] and len(cov) == 5
+
+
+def test_lihkg_blocked_or_empty_search_is_not_called_quiet(cfg):
+    assert lihkg.collect(FakeClient([]), cfg, "HKEX", START) == ([], [])
+    thread = {"thread_id": "9", "title": "騰訊仲升唔升", "own_text": "睇好", "category": "財經台", "source_query": "騰訊",
+              "created_at": "2026-12-20T03:00:00.000Z"}
+    rows, cov = lihkg.collect(FakeClient([thread], blocked=["騰訊"]), cfg, "HKEX", START)
+    assert len(rows) == 1 and {c["ticker"] for c in cov} == {"9988.HK", "3690.HK", "1810.HK", "1211.HK"}
 
 
 def test_lihkg_topic_filter_keeps_company_news_and_honours_exclusions(cfg):

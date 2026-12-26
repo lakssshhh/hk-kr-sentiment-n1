@@ -14,12 +14,13 @@ exchanges:
     sources: [lihkg, telegram]
     # Edit freely: run `python -m pulse check` to see which channels are active.
     telegram_channels: [StockIntelligenceNews, StockIntelligence, cr881903]
+    # `search` is what LIHKG is asked for. Bare stock numbers find nothing there, so use names.
     assets:
-      - {ticker: 0700.HK, name: Tencent,  code: "700",  search: [騰訊, "0700"],     aliases: [騰訊, 腾讯, Tencent], exclude: [騰訊新聞, 腾讯新闻, 騰訊會議]}
-      - {ticker: 9988.HK, name: Alibaba,  code: "9988", search: [阿里巴巴, "9988"], aliases: [阿里巴巴, 阿里, Alibaba, BABA], exclude: [阿里山, 阿里健康, 阿里影業]}
-      - {ticker: 3690.HK, name: Meituan,  code: "3690", search: [美團, "3690"],     aliases: [美團, 美团, Meituan], exclude: []}
-      - {ticker: 1810.HK, name: Xiaomi,   code: "1810", search: [小米, "1810"],     aliases: [小米, Xiaomi], exclude: [小米粥, 小米椒]}
-      - {ticker: 1211.HK, name: BYD,      code: "1211", search: [比亞迪, "1211"],   aliases: [比亞迪, 比亚迪, BYD], exclude: [比亞迪電子, 比亚迪电子]}
+      - {ticker: 0700.HK, name: Tencent,  code: "700",  search: [騰訊],       aliases: [騰訊, 騰控, 腾讯, Tencent], exclude: [騰訊新聞, 腾讯新闻, 騰訊會議]}
+      - {ticker: 9988.HK, name: Alibaba,  code: "9988", search: [阿里], aliases: [阿里巴巴, 阿里, Alibaba, BABA], exclude: [阿里山, 阿里健康, 阿里影業]}
+      - {ticker: 3690.HK, name: Meituan,  code: "3690", search: [美團],     aliases: [美團, 美团, Meituan], exclude: []}
+      - {ticker: 1810.HK, name: Xiaomi,   code: "1810", search: [小米],     aliases: [小米, Xiaomi], exclude: [小米粥, 小米椒]}
+      - {ticker: 1211.HK, name: BYD,      code: "1211", search: [比亞迪, BYD],   aliases: [比亞迪, 比亚迪, BYD], exclude: [比亞迪電子, 比亚迪电子]}
   KRX:
     calendar: XKRX
     timezone: Asia/Seoul
@@ -45,6 +46,7 @@ apify:
   lihkg:
     actor: claude_code_reviewer/lihkg-scraper-en
     max_threads_per_keyword: 15
+    pause_seconds: 30        # one keyword per run, spaced out: LIHKG answers bursts with HTTP 429
     threads_opened_per_asset: 5
     max_replies_per_thread: 12
     usd_start: 0.005

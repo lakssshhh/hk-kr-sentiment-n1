@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import time
 
 import pandas as pd
 
@@ -40,21 +41,25 @@ def _row(item: dict, asset, text: str, rid: str) -> dict:
 def collect(client, cfg, exchange: str, start: pd.Timestamp):
     spec, assets = cfg["apify"]["lihkg"], cfg.by_exchange(exchange)
     cap = spec["max_threads_per_keyword"]
-    found = client.run(spec["actor"], {
-        "mode": "search", "keywords": [k for a in assets for k in a.search], "maxItems": cap,
-        "order": "desc_create_time", "dateFrom": f"{cfg['window_days']}d",
-    }, source="lihkg", exchange=exchange, max_usd=costs.ceiling(costs.lihkg_search(cfg, exchange)))
+    found = {}
+    for keyword in dict.fromkeys(k for a in assets for k in a.search):
+        if found:
+            time.sleep(spec["pause_seconds"])
+        found[keyword] = client.run(spec["actor"], {
+            "mode": "search", "keywords": [keyword], "maxItems": cap, "order": "desc_create_time", "dateFrom": f"{cfg['window_days']}d",
+        }, source="lihkg", exchange=exchange, max_usd=costs.ceiling(costs.lihkg_search(cfg)))
 
     rows, coverage, owner = [], [], {}
     for asset in assets:
         hits = {}
         starts = []
         for keyword in asset.search:
-            got = [t for t in found if t.get("source_query") == keyword and t.get("created_at")]
+            got = [t for t in found[keyword] if t.get("created_at")]
             hits |= {str(t["thread_id"]): t for t in got if on_topic(t, asset)}
             starts.append(max(start, min(pd.to_datetime([t["created_at"] for t in got], utc=True)))
                           if len(got) >= cap else start)
-        if getattr(found, "complete", True):
+        # Nothing at all for any keyword means the search is broken, not that nobody posted.
+        if any(found.values()) and all(getattr(found[k], "complete", True) for k in asset.search):
             coverage.append({"ticker": asset.ticker, "source": "lihkg", "start": max(starts, default=start)})
         for tid, t in hits.items():
             rows.append(_row(t, asset, clean_text(t.get("title"), t.get("own_text") or t.get("content")), tid))
@@ -62,6 +67,7 @@ def collect(client, cfg, exchange: str, start: pd.Timestamp):
             owner.setdefault(str(t["thread_id"]), []).append(asset)
 
     if owner:
+        time.sleep(spec["pause_seconds"])
         opened = client.run(spec["actor"], {
             "mode": "thread", "threadIds": list(owner), "maxItems": len(owner),
             "maxReplies": spec["max_replies_per_thread"],
