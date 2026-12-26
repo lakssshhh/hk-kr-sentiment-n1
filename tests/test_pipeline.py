@@ -183,3 +183,10 @@ def test_report_survives_almost_no_social_data(demo, tmp_path):
     bars, posts, cov = synth.make(demo, NOW, seed=3)
     cli.analyse(demo, posts.iloc[:4], cov.iloc[:1], bars, [], NOW, tmp_path, synthetic=True)
     assert "not enough data to score" in (tmp_path / "report.html").read_text(encoding="utf-8")
+
+
+def test_report_names_sources_without_usable_data(demo, tmp_path):
+    bars, posts, coverage = synth.make(demo, NOW, seed=1)
+    keep = coverage["source"] != "lihkg"
+    cli.analyse(demo, posts[posts["source"] != "lihkg"], coverage[keep], bars, [], NOW, tmp_path, synthetic=True)
+    assert "no usable data" in (tmp_path / "report.html").read_text(encoding="utf-8")

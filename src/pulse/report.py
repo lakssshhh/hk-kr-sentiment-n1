@@ -160,6 +160,10 @@ def render(path: Path, *, cfg, rows, result, bars, posts, coverage, info, now, s
                 share = (now - c.start) / pd.Timedelta(days=cfg["window_days"])
                 cov.append({"name": a.name, "source": c.source, "n": n, "share": min(share, 1),
                             "since": c.start.strftime("%d %b %H:%M")})
+            known = set(coverage.loc[coverage["ticker"] == a.ticker, "source"])
+            for source in (s for s in spec["sources"] if s not in known):
+                n = int(((posts["ticker"] == a.ticker) & (posts["source"] == source)).sum())
+                cov.append({"name": a.name, "source": source, "n": n, "share": 0, "since": "no usable data"})
         exchanges.append({"name": ex, "tz": spec["timezone"], "rows": mine, "coverage": cov})
     done = book[book["actual"].notna()] if len(book) else book
     head, body = verdict(result)
