@@ -5,8 +5,13 @@ and forecasts each stock's price at the end of the next 60-minute exchange bar. 
 the simplest rival, "the price will not change", on bars the model has never seen.
 
 **Status:** the model and report are tested offline on synthetic data, and the price step is checked against real Yahoo
-data for all ten stocks. No live run is recorded in this repository yet.
-`python -m pulse run` writes the live results to `outputs/`.
+data for all ten stocks. The first live run, collected on 25 December 2026, is in `outputs/`.
+
+**Live result:** over 170 out-of-sample forecasts, sentiment did not help. The full model called direction correctly 49%
+of the time and its squared error was 1.5% worse than "no change". The 80% range held the real price 71% of the time.
+
+**Known gap:** LIHKG blocked or rate-limited the scraper on 25 and 26 December (HTTP 429), so this run has no LIHKG posts
+and Hong Kong rests on Telegram and news alone. The report marks LIHKG "no usable data". To try again, see below.
 
 ## Run it
 
@@ -23,6 +28,8 @@ python -m pulse verify      # after the target bars finish: forecast against act
 ```
 
 Open `outputs/report.html`. `python -m pulse run --cached` repeats the analysis without paying to scrape again.
+`python -m pulse run --only lihkg` scrapes one source again for the same ten days and merges it into the last collection.
+If the source is blocked, the saved collection stays as it was. `outputs/demo/` is synthetic data, not a result.
 
 ## Where each requirement is met
 
@@ -71,7 +78,8 @@ if `LLM_API_KEY` and `LLM_MODEL` are set.
   official daily close, so overnight moves have labels and forecasts can be checked.
 - **Calendars.** Lunch breaks, half days and holidays are handled, so n+1 on 24 December is not Christmas Day.
 - **Shuffle test.** Sentiment is shifted in time and the model refitted 200 times. Real sentiment has to beat that.
-- **Forecasts are locked.** `predictions.csv` keeps the first forecast for each bar and refuses late ones.
+- **Forecasts are locked.** `predictions.csv` keeps the first forecast for each bar and refuses late ones. The live report
+  was rebuilt after a coverage fix, so its forecasts differ slightly from the locked ones, which are the ones checked.
 
 `python scripts/calibrate.py` checks the whole pipeline on synthetic markets with a known answer:
 
@@ -95,7 +103,8 @@ if `LLM_API_KEY` and `LLM_MODEL` are set.
 - Prices arrive 20 minutes late. A run in the first 20 minutes after a bar ends forecasts a bar that is already over;
   the pipeline warns and does not record it.
 - Telegram channels are mostly news relays, so they carry less personal opinion than forums.
-- LIHKG replies are a sample: up to 15 from up to 6 threads per stock, chosen evenly over time.
+- LIHKG replies are a sample: up to 12 from up to 5 threads per stock, chosen evenly over time. Searches run one keyword at
+  a time with a pause, because LIHKG rejects bursts. Few threads there name these stocks, so expect low counts.
 - The lexicon misses sarcasm. The LLM option should handle it better.
 - LONG or SHORT appears only if the forecast move exceeds an assumed 25 bps cost. It says nothing about whether the model
   has skill: check "Does it work?" in the report first.
