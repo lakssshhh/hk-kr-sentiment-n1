@@ -1,4 +1,4 @@
-"""python -m pulse {estimate|check|run|verify|demo}"""
+"""python -m pulse {estimate|check|run|verify|demo|audit}"""
 from __future__ import annotations
 
 import argparse
@@ -48,6 +48,11 @@ def analyse(cfg, posts, coverage, bars, manifest, now, out: Path, synthetic: boo
     flat.to_csv(out / "tickers.csv", index=False)
     result.metrics.to_csv(out / "metrics.csv", index=False)
     cols = ["exchange", "ticker", "end", "next_end", "close", "next_close", "sigma", "z_price", "z_full"]
+    cols.extend(["social_sources", "posts_in_view", "news_in_view"])
+    audit = source_audit(result.oos, cfg["exchanges"])
+    audit.to_csv(out / "source_audit.csv", index=False)
+    if not audit["passes"].all():
+        log.warning("Insufficient social or news coverage. See source_audit.csv")
     result.oos.reindex(columns=cols).to_csv(out / "oos_forecasts.csv", index=False)
     (out / "manifest.json").write_text(json.dumps({"collected_at": now.isoformat(), "synthetic": synthetic,
                                                    "sentiment": info, "runs": manifest},
@@ -106,7 +111,23 @@ def cmd_run(cfg, args) -> None:
 
 def cmd_verify(cfg, args) -> None:
     path = cfg.root / "outputs" / "predictions.csv"
-    df = ledger.verify(path, prices.collect(cfg, pd.Timestamp.now(tz="UTC")))
+    now = pd.Timestamp.now(tz="UTC")
+    if args.bars:
+        bars = pd.read_csv(args.bars, usecols=["ticker", "end", "close"], dtype={"ticker": str})
+        if not bars.end.str.contains(r"(?:Z|[+-]\d\d:\d\d)$", na=False).all():
+            raise ValueError("Bar ends require an explicit timezone")
+        bars["end"] = pd.to_datetime(bars.end, utc=True, format="ISO8601")
+        bars["close"] = pd.to_numeric(bars.close)
+        if not ((bars.close > 0) & (bars.close < float("inf"))).all():
+            raise ValueError("Expected finite positive closing prices")
+        if bars.duplicated(["ticker", "end"]).any() or (bars.end > now).any():
+            raise ValueError("Duplicate or unfinished bars")
+        keys = ledger.read(path).rename(columns={"target_time": "end"})[["ticker", "end"]]
+        if keys.merge(bars, on=["ticker", "end"]).empty:
+            raise ValueError("No ticker and end matches a forecast")
+    else:
+        bars = prices.collect(cfg, now)
+    df = ledger.verify(path, bars)
     done = df[df["actual"].notna()]
     if done.empty:
         print("No forecast bar has finished yet. Try again after the target times in outputs/predictions.csv.")
@@ -117,6 +138,9 @@ def cmd_verify(cfg, args) -> None:
           f"(no-change forecast {done['naive_error_pct'].abs().mean():.3f}%) | "
           f"direction {done['direction_hit'].astype(float).mean():.0%} | "
           f"inside range {done['inside_range'].astype(float).mean():.0%}")
+    if not (cfg.root / "data/latest/posts.pkl").exists():
+        print("Ledger updated. Run python scripts/board.py to refresh the assessment snapshot.")
+        return
     posts, coverage, bars, manifest, now = _load(cfg.root / "data" / "latest")
     analyse(cfg, posts, coverage, bars, manifest, now, cfg.root / "outputs", synthetic=False, record=False)
 
@@ -172,11 +196,37 @@ def cmd_demo(cfg, args) -> None:
     analyse(demo, posts, coverage, bars, [], now, cfg.root / "outputs" / "demo", synthetic=True)
 
 
+def source_audit(oos, exchanges):
+    """Count only sources with observations in the held-out feature windows."""
+    rows = []
+    for exchange in exchanges:
+        sample = oos[oos["exchange"] == exchange]
+        windows = [set(filter(None, value.split("|"))) for value in sample["social_sources"].fillna("")]
+        sources = set().union(*windows)
+        news = int((sample["news_in_view"] > 0).sum())
+        rows.append(dict(exchange=exchange, forecasts=len(sample), social_sources="|".join(sorted(sources)),
+                         two_source_forecasts=sum(len(w) >= 2 for w in windows),
+                         news_forecasts=news, passes=len(sources) >= 2 and news > 0))
+    return pd.DataFrame(rows)
+
+
+def cmd_audit(cfg, args):
+    out = cfg.root / "outputs"
+    frame = pd.read_csv(out / "oos_forecasts.csv")
+    if not {"social_sources", "news_in_view"}.issubset(frame):
+        raise SystemExit("Regenerate forecasts with python -m pulse run --cached first.")
+    audit = source_audit(frame, cfg["exchanges"])
+    print(audit.to_string(index=False))
+    if not audit["passes"].all():
+        raise SystemExit(1)
+
+
 def main(argv: list[str] | None = None) -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     ap = argparse.ArgumentParser(prog="pulse", description=__doc__)
     ap.add_argument("--config", default="config.yaml")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("audit", help="check held-out source coverage").set_defaults(fn=cmd_audit)
     sub.add_parser("estimate", help="worst-case scraping cost; needs no keys").set_defaults(fn=cmd_estimate)
     sub.add_parser("check", help="test keys, actors, channels and prices").set_defaults(fn=cmd_check)
     p = sub.add_parser("run", help="collect, score, validate, forecast, report")
@@ -185,7 +235,9 @@ def main(argv: list[str] | None = None) -> None:
     g.add_argument("--only", choices=["lihkg", "naver", "telegram"],
                    help="scrape one source again and merge it into the last collection")
     p.set_defaults(fn=cmd_run)
-    sub.add_parser("verify", help="mark earlier forecasts against real prices").set_defaults(fn=cmd_verify)
+    p = sub.add_parser("verify", help="mark earlier forecasts against real prices")
+    p.add_argument("--bars", type=Path, help="CSV with ticker, end (timezone required), close")
+    p.set_defaults(fn=cmd_verify)
     p = sub.add_parser("demo", help="offline run on synthetic data")
     p.add_argument("--edge", type=float, default=0.25, help="planted effect of mood on the next bar; 0 = none")
     p.add_argument("--seed", type=int, default=3)

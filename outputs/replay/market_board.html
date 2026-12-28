@@ -1,0 +1,110 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market pulse · HKEX &amp; KRX</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f4f5ef;color:#132f32;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1260px;margin:auto;padding:26px 3%}header{background:#103639;color:white;border-top:6px solid #b7ea83}
+h1{font:normal clamp(34px,5vw,62px) Georgia;margin:12px 0}h2{font:normal 30px Georgia;margin:0}
+label,small,th{font:600 11px/1.6 system-ui;letter-spacing:.06em;text-transform:uppercase}header small{color:#bcf09b}
+p{max-width:85ch;margin:8px 0 14px}.flex{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px}
+section{margin:12px 0 32px}.card{overflow:auto;background:white;border:1px solid #d7ded7;border-radius:12px}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:14px}th,td{padding:13px 11px;border-bottom:1px solid #e8eeea}
+th{color:#506265;background:#fafbf8}td:first-child,th:first-child{text-align:left;padding-left:16px}tr:hover{background:#f2f8ed}
+td span{display:block;font-size:12px;color:#52656a}button{padding:8px 12px;border:1px solid #b5c7c2;background:transparent;color:inherit;border-radius:18px;cursor:pointer}
+button[aria-pressed=true]{background:#12474b;color:white}i{display:block;height:5px;width:90px;background:#e8efef;border-radius:4px;margin:4px 0 0 auto;position:relative}
+i b{position:absolute;left:0;background:#337683;height:100%;border-radius:4px}.mood{background:linear-gradient(90deg,#f5e8df 49%,#415956 49% 51%,#def1e8 51%)}
+.up{color:#006e56}.down{color:#ae432e}.note{border-left:4px solid #d38e4d;padding:9px 15px;background:#fff5e5}
+footer{font-size:13px;color:#455e60}.stats{display:flex;flex-wrap:wrap;gap:24px;margin-top:20px}.stats b{font-size:24px;display:block}
+@media print{button{display:none}.card{overflow:visible}table{font-size:11px}td,th{padding:6px}section{break-inside:avoid}main{padding:5px}@page{size:A4 landscape;margin:8mm}}
+</style>
+<header><div><small>Market pulse &nbsp; / &nbsp; 25 December 2026 &nbsp; / &nbsp; 08:58 UTC</small>
+<h1>Where does the crowd lean?</h1>
+<p>The model projects a lower next close for all five Hong Kong stocks and a higher one for all five Korean stocks. Its historical error was higher than simply carrying the last price forward.</p>
+<div class="stats"><div><b>1357</b><small>Social mentions</small></div><div><b>170</b><small>Walk-forward checks</small></div><div><b>48.75%</b><small>Direction accuracy</small></div><div><b>0 / 10</b><small>Forward checks complete</small></div></div></div></header>
+<main><p class="note"><strong>Partial coverage.</strong> Historical replay includes Telegram and incomplete LIHKG searches. The original forecasts predate this recovery.  Korea has Naver and Telegram. Exa news is scored separately for both exchanges.</p>
+
+
+
+<section><div class="flex"><h2>Hong Kong <small>HKEX · HKD</small></h2>
+<div><button data-key="mentions" aria-pressed="true">Mentions ↓</button> <button data-key="social" aria-pressed="false">Sentiment</button> <button data-key="change" aria-pressed="false">Direction</button> </div></div>
+<p>24 Dec close → 28 Dec 02:30 UTC &nbsp; · &nbsp; 261 mentions &nbsp; · &nbsp; 70 historical checks</p>
+<div class="card"><table aria-label="Hong Kong"><thead><tr><th>Asset</th><th>Mentions</th><th>Social</th><th>News</th><th>Close</th><th>Support</th><th>Resistance</th><th>n+1 price</th><th>Direction</th><th>Model / crowd</th><th>Actual</th></tr></thead><tbody>
+<tr data-mentions="88" data-social="0.21812050175469824" data-change="-0.9301930956364557">
+<td><strong>Tencent</strong><span>0700.HK</span></td><td>88<i><b style="width:100.0%"></b></i></td>
+<td>+0.218<i class="mood"><b style="left:50%;width:43.62410035093965%;background:#137d67"></b></i></td>
+<td>-0.015</td><td>359.00</td><td>344.29</td><td>368.00</td>
+<td><strong>355.66</strong></td><td class="down"><strong>Down</strong><br>-0.93%</td>
+<td>SHORT<span>split</span></td><td>Pending</td></tr><tr data-mentions="87" data-social="0.09030181281583312" data-change="-0.538053584742737">
+<td><strong>Alibaba</strong><span>9988.HK</span></td><td>87<i><b style="width:98.86363636363636%"></b></i></td>
+<td>+0.090<i class="mood"><b style="left:50%;width:18.060362563166624%;background:#137d67"></b></i></td>
+<td>+0.648</td><td>83.75</td><td>82.76</td><td>84.76</td>
+<td><strong>83.30</strong></td><td class="down"><strong>Down</strong><br>-0.54%</td>
+<td>SHORT<span>net short</span></td><td>Pending</td></tr><tr data-mentions="38" data-social="0.033451213243009155" data-change="-0.7646146847778756">
+<td><strong>BYD</strong><span>1211.HK</span></td><td>38<i><b style="width:43.18181818181818%"></b></i></td>
+<td>+0.033<i class="mood"><b style="left:50%;width:6.690242648601831%;background:#137d67"></b></i></td>
+<td>+0.538</td><td>57.05</td><td>56.32</td><td>57.53</td>
+<td><strong>56.61</strong></td><td class="down"><strong>Down</strong><br>-0.76%</td>
+<td>SHORT<span>split</span></td><td>Pending</td></tr><tr data-mentions="30" data-social="0.1147676013089445" data-change="-0.3995136544818201">
+<td><strong>Xiaomi</strong><span>1810.HK</span></td><td>30<i><b style="width:34.09090909090909%"></b></i></td>
+<td>+0.115<i class="mood"><b style="left:50%;width:22.953520261788903%;background:#137d67"></b></i></td>
+<td>+0.644</td><td>25.28</td><td>24.81</td><td>25.39</td>
+<td><strong>25.18</strong></td><td class="down"><strong>Down</strong><br>-0.40%</td>
+<td>SHORT<span>too few posts</span></td><td>Pending</td></tr><tr data-mentions="18" data-social="-0.010432751569665845" data-change="-0.5697134739301113">
+<td><strong>Meituan</strong><span>3690.HK</span></td><td>18<i><b style="width:20.454545454545453%"></b></i></td>
+<td>-0.010<i class="mood"><b style="left:47.91344968606683%;width:2.0865503139331687%;background:#ba553a"></b></i></td>
+<td>+0.494</td><td>71.35</td><td>69.47</td><td>72.92</td>
+<td><strong>70.94</strong></td><td class="down"><strong>Down</strong><br>-0.57%</td>
+<td>SHORT<span>too few posts</span></td><td>Pending</td></tr>
+</tbody></table></div></section>
+
+
+<section><div class="flex"><h2>South Korea <small>KRX · KRW</small></h2>
+<div><button data-key="mentions" aria-pressed="true">Mentions ↓</button> <button data-key="social" aria-pressed="false">Sentiment</button> <button data-key="change" aria-pressed="false">Direction</button> </div></div>
+<p>24 Dec close → 28 Dec 01:00 UTC &nbsp; · &nbsp; 1096 mentions &nbsp; · &nbsp; 100 historical checks</p>
+<div class="card"><table aria-label="South Korea"><thead><tr><th>Asset</th><th>Mentions</th><th>Social</th><th>News</th><th>Close</th><th>Support</th><th>Resistance</th><th>n+1 price</th><th>Direction</th><th>Model / crowd</th><th>Actual</th></tr></thead><tbody>
+<tr data-mentions="245" data-social="0.11468223151669696" data-change="0.626572011298232">
+<td><strong>Samsung Electronics</strong><span>005930.KS</span></td><td>245<i><b style="width:100.0%"></b></i></td>
+<td>+0.115<i class="mood"><b style="left:50%;width:22.93644630333939%;background:#137d67"></b></i></td>
+<td>+0.101</td><td>183,700</td><td>180,370</td><td>185,798</td>
+<td><strong>184,851</strong></td><td class="up"><strong>Up</strong><br>+0.63%</td>
+<td>LONG<span>net long</span></td><td>Pending</td></tr><tr data-mentions="224" data-social="0.12773889312521886" data-change="0.5891073289959525">
+<td><strong>Hyundai Motor</strong><span>005380.KS</span></td><td>224<i><b style="width:91.42857142857143%"></b></i></td>
+<td>+0.128<i class="mood"><b style="left:50%;width:25.547778625043772%;background:#137d67"></b></i></td>
+<td>+0.888</td><td>326,500</td><td>308,268</td><td>338,000</td>
+<td><strong>328,423</strong></td><td class="up"><strong>Up</strong><br>+0.59%</td>
+<td>LONG<span>net short</span></td><td>Pending</td></tr><tr data-mentions="222" data-social="0.057020458848033716" data-change="0.23164958786092704">
+<td><strong>SK hynix</strong><span>000660.KS</span></td><td>222<i><b style="width:90.61224489795919%"></b></i></td>
+<td>+0.057<i class="mood"><b style="left:50%;width:11.404091769606744%;background:#137d67"></b></i></td>
+<td>+0.028</td><td>1,178,000</td><td>1,165,541</td><td>1,202,059</td>
+<td><strong>1,180,729</strong></td><td class="up"><strong>Up</strong><br>+0.23%</td>
+<td>FLAT<span>net long</span></td><td>Pending</td></tr><tr data-mentions="203" data-social="0.0638170200022712" data-change="0.6942336346980493">
+<td><strong>Kakao</strong><span>035720.KS</span></td><td>203<i><b style="width:82.85714285714286%"></b></i></td>
+<td>+0.064<i class="mood"><b style="left:50%;width:12.76340400045424%;background:#137d67"></b></i></td>
+<td>+0.029</td><td>30,900</td><td>30,696</td><td>31,496</td>
+<td><strong>31,115</strong></td><td class="up"><strong>Up</strong><br>+0.69%</td>
+<td>LONG<span>net short</span></td><td>Pending</td></tr><tr data-mentions="202" data-social="0.04352229970936637" data-change="0.32486871799595196">
+<td><strong>Celltrion</strong><span>068270.KS</span></td><td>202<i><b style="width:82.44897959183673%"></b></i></td>
+<td>+0.044<i class="mood"><b style="left:50%;width:8.704459941873274%;background:#137d67"></b></i></td>
+<td>+0.214</td><td>212,000</td><td>205,952</td><td>216,957</td>
+<td><strong>212,689</strong></td><td class="up"><strong>Up</strong><br>+0.32%</td>
+<td>LONG<span>net short</span></td><td>Pending</td></tr>
+</tbody></table></div></section>
+<section><h2>How did the model perform?</h2>
+<p>78 of 160 non-flat moves were called correctly. All 170 forecasts count toward mean absolute percentage error. Lower is better. One basis point equals 0.01%.</p>
+<div class="card"><div style="padding:12px 20px"><div class="flex"><strong>Random walk (no change)</strong>60.30 bp</div>
+<i style="width:100%;height:10px"><b style="width:86.13879949688581%;background:#337683"></b></i></div><div style="padding:12px 20px"><div class="flex"><strong>Price only</strong>60.87 bp</div>
+<i style="width:100%;height:10px"><b style="width:86.96006739411426%;background:#337683"></b></i></div><div style="padding:12px 20px"><div class="flex"><strong>Price + sentiment</strong>63.78 bp</div>
+<i style="width:100%;height:10px"><b style="width:91.10766895968564%;background:#ba553a"></b></i></div></div></section>
+<footer><strong>Reading the board</strong><p>Click a sort option twice to reverse it. Direction ranks by signed forecast change. Mention bars scale to the exchange leader. Social bars center on zero and span −0.25 to +0.25. Scores range from −1 to +1.</p>
+<p>Ten days through 25 Dec. Social scores weight engagement. News scores average Exa article sentiment. These summaries include posts after the last close. Forecast inputs stop at the bar close. Support and resistance use clustered swing prices with a one-ATR fallback.</p>
+<p>First recorded forecast for the next 60-minute bar. Model positions use a 25 bp log-return threshold. Crowd positions require at least three stated positions. These are experimental signals. Historical checks use earlier bars held out in chronological order.</p></footer></main>
+<script>
+document.querySelectorAll('section').forEach(section=>{
+ const buttons=section.querySelectorAll('button'), body=section.querySelector('tbody');
+ buttons.forEach(b=>b.onclick=()=>{
+ const key=b.dataset.key, desc=!b.textContent.endsWith('↓');
+ buttons.forEach(x=>{x.setAttribute('aria-pressed',String(x===b));x.textContent=x.textContent.replace(/ [↓↑]$/,'')});
+ b.textContent+=desc?' ↓':' ↑';
+ [...body.rows].sort((a,c)=>(desc?-1:1)*(Number(a.dataset[key])-Number(c.dataset[key]))).forEach(row=>body.append(row));
+ });
+});
+</script></html>

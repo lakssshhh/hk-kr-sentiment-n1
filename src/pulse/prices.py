@@ -77,6 +77,7 @@ def add_closing_bar(raw: pd.DataFrame, daily: pd.DataFrame, g: pd.DataFrame) -> 
 
 def download(ticker: str, days: int, interval: str = "30m") -> pd.DataFrame:
     import yfinance as yf
+    yf.set_tz_cache_location("data/yahoo")
 
     # Unadjusted for dividends, so that daily closes and intraday prices are on the same scale.
     df = yf.download(ticker, period=f"{days}d", interval=interval, auto_adjust=False, progress=False)

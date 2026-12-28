@@ -1,0 +1,3 @@
+exchange,forecasts,social_sources,two_source_forecasts,news_forecasts,passes
+HKEX,70,lihkg|telegram,12,64,True
+KRX,100,naver|telegram,12,100,True

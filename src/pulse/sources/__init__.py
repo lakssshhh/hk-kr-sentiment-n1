@@ -14,7 +14,8 @@ from .apify import Apify
 log = logging.getLogger("pulse")
 
 
-def collect(cfg: Config, now: pd.Timestamp, raw_dir, only: str | None = None) -> tuple[pd.DataFrame, pd.DataFrame, list[dict]]:
+def collect(cfg: Config, now: pd.Timestamp, raw_dir, only: str | None = None,
+            *, social_only: bool = False) -> tuple[pd.DataFrame, pd.DataFrame, list[dict]]:
     """Returns posts, coverage (ticker, source, start) and the Apify/Exa run manifest.
 
     `only` limits the collection to one social source and skips the news.
@@ -36,7 +37,7 @@ def collect(cfg: Config, now: pd.Timestamp, raw_dir, only: str | None = None) ->
             rows += got
             coverage += cov
     news_manifest = []
-    if only is None:
+    if only is None and not social_only:
         news, news_manifest = exa.collect(secret("EXA_API_KEY"), cfg, start, now, raw_dir)
         rows += news
     posts = tidy(to_frame(rows), start, now, cfg["latency_minutes"])

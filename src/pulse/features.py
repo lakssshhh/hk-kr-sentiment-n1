@@ -59,6 +59,8 @@ def sentiment_features(frame: pd.DataFrame, posts: pd.DataFrame, coverage: pd.Da
     for c in SENTIMENT:
         df[c] = np.nan
     df["posts_in_view"] = 0
+    df["social_sources"] = ""
+    df["news_in_view"] = 0
     look, half = m["social_lookback_h"], m["social_half_life_h"]
     for ticker, idx in df.groupby("ticker").groups.items():
         rows = df.loc[idx].sort_values("end")
@@ -70,6 +72,9 @@ def sentiment_features(frame: pd.DataFrame, posts: pd.DataFrame, coverage: pd.Da
         for c in cov.itertuples():
             s = mine[(mine["kind"] == "social") & (mine["source"] == c.source)]
             streams[c.source] = (_hours([c.start])[0], _hours(s["available_at"]), s["sentiment"].to_numpy(float))
+        # Partial LIHKG searches contribute observed posts only. They cannot
+        # qualify a bar for evaluation or establish a volume baseline.
+        partial = mine[(mine["kind"] == "social") & (mine["source"] == "lihkg")]
         history: dict[str, list[float]] = {k: [] for k in streams}
         for i, t in zip(rows.index, _hours(rows["end"]), strict=True):
             ready = {k: v for k, v in streams.items() if t - look >= v[0]}
@@ -77,18 +82,35 @@ def sentiment_features(frame: pd.DataFrame, posts: pd.DataFrame, coverage: pd.Da
                 continue
             slow_s = slow_w = fast_s = fast_w = 0.0
             seen, spikes = 0, []
+            active = []
             for k, (_, when, val) in ready.items():
                 a, b, n = _decayed(t, when, val, half, look)
+                if n:
+                    active.append(k)
                 c, d, _ = _decayed(t, when, val, half / 4, look)
                 slow_s, slow_w, fast_s, fast_w, seen = slow_s + a, slow_w + b, fast_s + c, fast_w + d, seen + n
                 past, level = history[k], np.log1p(n)
                 if len(past) >= 5:  # compared with this ticker's own past on this source only
                     spikes.append((level - np.mean(past)) / max(np.std(past), 0.25))
                 past.append(level)
+            if "lihkg" not in streams and len(partial):
+                when = _hours(partial["available_at"])
+                val = partial["sentiment"].to_numpy(float)
+                a, b, n = _decayed(t, when, val, half, look)
+                if n:
+                    active.append("lihkg")
+                    c, d, _ = _decayed(t, when, val, half / 4, look)
+                    slow_s += a
+                    slow_w += b
+                    fast_s += c
+                    fast_w += d
+                    seen += n
             # Shrink to zero when few posts are in view: two loud posts are not a consensus.
             slow, fast = slow_s / (slow_w + 3), fast_s / (fast_w + 3)
-            ns, nw, _ = _decayed(t, nt, nv, m["news_half_life_h"], m["news_lookback_h"])
+            ns, nw, news_count = _decayed(t, nt, nv, m["news_half_life_h"], m["news_lookback_h"])
             df.loc[i, SENTIMENT] = [slow, fast - slow, float(np.clip(np.mean(spikes), -3, 3)) if spikes else 0.0,
                                     ns / (nw + 1)]
             df.loc[i, "posts_in_view"] = seen
+            df.loc[i, "social_sources"] = "|".join(sorted(active))
+            df.loc[i, "news_in_view"] = news_count
     return df

@@ -5,3 +5,10 @@ __pycache__/
 .ruff_cache/
 .venv/
 *.egg-info/
+
+# Local retries and raw social exports
+outputs/before-lihkg-fix/
+outputs/social/**/posts.csv
+outputs/social/**/aligned.csv
+outputs/social/**/*.zip
+outputs/social/**/manifest.json

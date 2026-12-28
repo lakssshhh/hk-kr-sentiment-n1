@@ -163,7 +163,7 @@ def render(path: Path, *, cfg, rows, result, bars, posts, coverage, info, now, s
             known = set(coverage.loc[coverage["ticker"] == a.ticker, "source"])
             for source in (s for s in spec["sources"] if s not in known):
                 n = int(((posts["ticker"] == a.ticker) & (posts["source"] == source)).sum())
-                cov.append({"name": a.name, "source": source, "n": n, "share": 0, "since": "no usable data"})
+                cov.append({"name": a.name, "source": source, "n": n, "share": 0, "since": "partial sample" if n and source == "lihkg" else "no usable data"})
         exchanges.append({"name": ex, "tz": spec["timezone"], "rows": mine, "coverage": cov})
     done = book[book["actual"].notna()] if len(book) else book
     head, body = verdict(result)
