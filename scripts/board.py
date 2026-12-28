@@ -55,8 +55,14 @@ def build():
     mae = mean(t["error_bps"] for t in tests)
     baseline = mean(t["baseline_bps"] for t in tests)
     assert math.isclose(mae, float(read("metrics")[-1]["mae_bps"]))
+    done = [r for r in ledger.values() if r["actual"]]
+    forward = None
+    if done:
+        forward = dict(hits=sum(r["direction_hit"].lower() == "true" for r in done),
+                       error=mean(abs(float(r["error_pct"])) for r in done),
+                       naive=mean(abs(float(r["naive_error_pct"])) for r in done))
     env = Environment(loader=FileSystemLoader(root / "scripts"), autoescape=True)
-    html = env.get_template("board.html.j2").render(replay=out.name == "replay", rows=rows, tests=tests, hits=hits, mae=mae, baseline=baseline,
+    html = env.get_template("board.html.j2").render(forward=forward, replay=out.name == "replay", rows=rows, tests=tests, hits=hits, mae=mae, baseline=baseline,
                                                    metrics=read("metrics"), checked=sum(bool(r["actual"]) for r in rows))
     (out / "market_board.html").write_text(html, encoding="utf8")
     print(len(tests), sum(hits), len(hits), mae, baseline)

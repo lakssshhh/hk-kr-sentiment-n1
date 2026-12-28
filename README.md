@@ -18,8 +18,22 @@ Across 170 walk-forward forecasts, mean absolute percentage error was 0.638% wit
 and 0.603% for an unchanged price. Direction was correct on 78 of 160 non-flat moves (48.75%).
 The model did not beat the baseline.
 
-The ten forecasts issued on December 25 remain unchanged. Their December 28 closing prices
-are pending verification. Run `python scripts/check_targets.py` with Yahoo connectivity.
+### December 28 forward check
+
+All ten December 25 forecasts were checked against the first hourly close on December 28
+(02:30 UTC for HKEX and 01:00 UTC for KRX). The [ledger](outputs/predictions.csv) retains
+the original predictions. Actuals come from the last Yahoo 30-minute bar in each hour.
+
+| Exchange | Correct direction | Model MAPE | Unchanged price MAPE |
+| --- | ---: | ---: | ---: |
+| HKEX | 5/5 | 2.25% | 2.91% |
+| KRX | 2/5 | 3.15% | 3.05% |
+| Overall | 7/10 | 2.70% | 2.98% |
+
+Only four actuals fell inside the nominal 80% intervals. One session is too small to
+establish a forecasting advantage. The detailed HTML reports preserve the earlier analysis.
+Use the [dashboard](outputs/replay/market_board.html) for verified prices.
+
 The original snapshot below predates recovery and excludes LIHKG because of HTTP 429 errors.
 
 ## December 25 assessment
@@ -31,9 +45,8 @@ which can change positions. For example, the first SK hynix forecast was FLAT.
 The [historical checks](outputs/historical_checks.csv) compare 170 held-out forecasts with observed prices.
 
 With dependencies installed, run `python scripts/board.py` to rebuild the December snapshot from
-the supplied CSVs without keys. To check the ten original forecasts after December 28, 2026
-02:50 UTC, run `python -m pulse verify` with Yahoo connectivity, then `python scripts/board.py`.
-Do this before replacing the December snapshot with a new collection. The archive omits the
+the supplied CSVs without keys. Run `python scripts/check_targets.py` to rebuild both
+dashboards and fetch any missing target prices. The archive omits the
 private cache. A fresh scrape uses your own APIFY_TOKEN and EXA_API_KEY in .env and can incur
 provider charges. Tavily is unused. Actor identifiers are listed below and in config.yaml.
 
